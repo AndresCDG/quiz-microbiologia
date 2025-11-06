@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz de Microbiología</title>
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #7ed957, #4ca1af);
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .quiz-container {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 20px;
+        padding: 40px;
+        text-align: center;
+        width: 400px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0; transform: scale(0.9);}
+        to {opacity: 1; transform: scale(1);}
+    }
+
+    h1 {
+        margin-bottom: 20px;
+    }
+
+    .question {
+        font-size: 18px;
+        margin-bottom: 20px;
+    }
+
+    .option {
+        display: block;
+        background: #ffffff20;
+        margin: 10px 0;
+        padding: 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .option:hover {
+        background: #ffffff40;
+    }
+
+    .option.correcta {
+        background-color: #3cb371 !important; /* verde */
+    }
+
+    .option.incorrecta {
+        background-color: #ff4d4d !important; /* rojo */
+    }
+
+    .timer {
+        font-size: 18px;
+        margin-bottom: 15px;
+    }
+
+    #start-btn, #next-btn {
+        background-color: #76c893;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    #start-btn:hover, #next-btn:hover {
+        background-color: #4ca1af;
+    }
+
+    .score {
+        font-size: 22px;
+        font-weight: bold;
+        margin-top: 20px;
+    }
+</style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>Quiz de Microbiología 🦠</h1>
+        <div id="quiz-content">
+            <button id="start-btn">Comenzar Quiz</button>
+        </div>
+    </div>
+
+<script>
+const quizData = [
+    { pregunta: "¿Qué son los microorganismos?", opciones: ["Seres visibles a simple vista", "Seres vivos microscópicos", "Moléculas inorgánicas", "Virus no vivos"], correcta: 1 },
+    { pregunta: "¿Quién es considerado el padre de la microbiología?", opciones: ["Louis Pasteur", "Charles Darwin", "Isaac Newton", "Albert Einstein"], correcta: 0 },
+    { pregunta: "¿Qué instrumento se usa para observar microorganismos?", opciones: ["Telescopio", "Microscopio", "Cámara fotográfica", "Radar"], correcta: 1 },
+    { pregunta: "¿Qué tipo de microorganismo causa enfermedades?", opciones: ["Benéficos", "Patógenos", "Fotosintéticos", "Saprófitos"], correcta: 1 },
+    { pregunta: "¿Qué descubrió Robert Koch?", opciones: ["La penicilina", "La teoría de los gérmenes", "Las vacunas", "Las bacterias del ántrax"], correcta: 3 },
+    { pregunta: "¿Qué microorganismo convierte la leche en yogurt?", opciones: ["Virus", "Bacterias", "Hongos", "Protozoos"], correcta: 1 },
+    { pregunta: "¿Cuál es el principal campo de estudio de la microbiología?", opciones: ["Los planetas", "Los organismos microscópicos", "Los minerales", "Los ecosistemas grandes"], correcta: 1 },
+    { pregunta: "¿Qué científico desarrolló la vacuna contra la rabia?", opciones: ["Louis Pasteur", "Edward Jenner", "Gregor Mendel", "Alexander Fleming"], correcta: 0 },
+    { pregunta: "¿Qué sustancia descubrió Alexander Fleming?", opciones: ["Insulina", "ADN", "Penicilina", "Clorofila"], correcta: 2 },
+    { pregunta: "¿Cómo se llama el estudio de los hongos?", opciones: ["Virología", "Bacteriología", "Micología", "Protozoología"], correcta: 2 }
+];
+
+let preguntaActual = 0;
+let puntaje = 0;
+let tiempo = 15;
+let temporizador;
+const quizContent = document.getElementById("quiz-content");
+
+document.getElementById("start-btn").addEventListener("click", iniciarQuiz);
+
+function iniciarQuiz() {
+    preguntaActual = 0;
+    puntaje = 0;
+    mostrarPregunta();
+}
+
+function mostrarPregunta() {
+    clearInterval(temporizador);
+    tiempo = 15;
+
+    const pregunta = quizData[preguntaActual];
+    quizContent.innerHTML = `
+        <div class="timer">⏰ Tiempo: <span id="time">${tiempo}</span> s</div>
+        <div class="question">${pregunta.pregunta}</div>
+        ${pregunta.opciones.map((op, i) => 
+            `<div class="option" id="op${i}" onclick="verificarRespuesta(${i})">${op}</div>`
+        ).join("")}
+    `;
+    temporizador = setInterval(actualizarTiempo, 1000);
+}
+
+function actualizarTiempo() {
+    tiempo--;
+    document.getElementById("time").textContent = tiempo;
+    if (tiempo <= 0) {
+        clearInterval(temporizador);
+        mostrarCorrecta(); // si se acaba el tiempo, muestra la respuesta correcta
+        setTimeout(siguientePregunta, 1500);
+    }
+}
+
+function verificarRespuesta(i) {
+    clearInterval(temporizador);
+    const pregunta = quizData[preguntaActual];
+    const opciones = document.querySelectorAll(".option");
+
+    if (i === pregunta.correcta) {
+        document.getElementById(`op${i}`).classList.add("correcta");
+        puntaje++;
+    } else {
+        document.getElementById(`op${i}`).classList.add("incorrecta");
+        document.getElementById(`op${pregunta.correcta}`).classList.add("correcta");
+    }
+
+    // Desactivar clics después de responder
+    opciones.forEach(op => op.style.pointerEvents = "none");
+
+    // Pasar automáticamente a la siguiente pregunta
+    setTimeout(siguientePregunta, 1500);
+}
+
+function mostrarCorrecta() {
+    const pregunta = quizData[preguntaActual];
+    document.getElementById(`op${pregunta.correcta}`).classList.add("correcta");
+}
+
+function siguientePregunta() {
+    preguntaActual++;
+    if (preguntaActual < quizData.length) {
+        mostrarPregunta();
+    } else {
+        mostrarResultado();
+    }
+}
+
+function mostrarResultado() {
+    quizContent.innerHTML = `
+        <h2>🎉 Quiz finalizado 🎉</h2>
+        <p class="score">Tu puntaje: ${puntaje} / ${quizData.length}</p>
+        <button id="start-btn" onclick="iniciarQuiz()">Reiniciar Quiz</button>
+    `;
+}
+</script>
+</body>
+</html>
